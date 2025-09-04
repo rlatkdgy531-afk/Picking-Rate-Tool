@@ -62,6 +62,24 @@ namespace Pcnt
             get => _newOutlet;
             set { _newOutlet = value; OnPropertyChanged(); RaiseCanExecutes(); }
         }
+        // 1) 프로퍼티 추가
+        private string _saveDirectory;
+        public string SaveDirectory
+        {
+            get => _saveDirectory ??  DefaultSaveDirectory;
+            set
+            {
+                _saveDirectory = value;
+                OnPropertyChanged();
+            }
+        }
+        private static string DefaultSaveDirectory =>
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PickingRateLogs");
+        // 2) Command 추가
+        public ICommand BrowseFolderCommand { get; }
+
+
+
 
         // UI 타이머: UI 스레드에서 안전하게 Tick됨
         private readonly DispatcherTimer _timer;
@@ -110,8 +128,8 @@ namespace Pcnt
         public ICommand SuccessCommand { get; }
         public ICommand FailCommand { get; }
         public ICommand SaveCommand { get; }
-        public ICommand AddSiteCommand { get; }
-        public ICommand SetOutletCommand { get; }
+        public ICommand SetSiteCommand { get; set; }
+        public ICommand SetOutletCommand { get; set; }
 
         // ========= 4) 생성자 =========
         public MainViewModel()
@@ -133,10 +151,15 @@ namespace Pcnt
             SaveCommand = new RelayCommand(_ => SaveCsv(), _ => CanSave());
 
             // Site 추가(빈칸 금지)
-            AddSiteCommand = new RelayCommand(_ => AddSite(), _ => !string.IsNullOrWhiteSpace(NewSite));
+            SetSiteCommand = new RelayCommand(_ => SetSite(), _ => !string.IsNullOrWhiteSpace(SelectedSite));
 
             // Outlet 설정(의미: NewOutlet을 목록에 추가하고 선택)
-            SetOutletCommand = new RelayCommand(_ => SetOutlet(), _ => !string.IsNullOrWhiteSpace(NewOutlet));
+            SetOutletCommand = new RelayCommand(_ => SetOutlet(), _ => !string.IsNullOrWhiteSpace(SelectedOutlet));
+
+            //폴더 선택 command 초기화
+            BrowseFolderCommand = new RelayCommand(_ => BrowseFolder(), _ => true);
+            //초기 경로 설정
+            SaveDirectory = DefaultSaveDirectory;
 
             // 초기 표시
             RaiseAll();
@@ -187,22 +210,17 @@ namespace Pcnt
             RaiseTimeRelated();
         }
 
-        private void AddSite()
+        private void SetSite()
         {
-            var s = (NewSite ?? "").Trim();
-            if (string.IsNullOrEmpty(s)) return;
-            if (!Sites.Contains(s)) Sites.Add(s);
-            SelectedSite = s;         // 추가와 동시에 선택
-            NewSite = string.Empty;   // 입력 비움
+            if (string.IsNullOrWhiteSpace(SelectedSite)) return;
+
+            MessageBox.Show($"Site '{SelectedSite}' 설정 완료", "Site Set", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void SetOutlet()
         {
-            var o = (NewOutlet ?? "").Trim();
-            if (string.IsNullOrEmpty(o)) return;
-            if (!Outlet.Contains(o)) Outlet.Add(o);
-            SelectedOutlet = o;       // 추가와 동시에 선택
-            NewOutlet = string.Empty;
+            if (string.IsNullOrWhiteSpace(SelectedOutlet)) return;
+            MessageBox.Show($"Site '{SelectedOutlet}' 설정 완료", "Outlet Set", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         // ========= 6) 저장 (CSV Append) =========
@@ -214,6 +232,23 @@ namespace Pcnt
                    && !string.IsNullOrWhiteSpace(SelectedSite)
                    && !string.IsNullOrWhiteSpace(SelectedOutlet);
         }
+
+        // =========7) 폴더 선택 메서드===============
+        private void BrowseFolder()
+        {
+            using (var dialog = new System.Windows.Forms.FolderBrowserDialog())
+            {
+                dialog.Description = "CSV 저장 폴더를 선택하세요";
+                dialog.SelectedPath = SaveDirectory;
+
+                if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+                {
+                    SaveDirectory = dialog.SelectedPath;
+                }
+            }
+        }
+
+
 
         private void SaveCsv()
         {
@@ -228,7 +263,7 @@ namespace Pcnt
                 var ym = now.ToString("yyyyMM");
                 var ymd = now.ToString("yyyyMMdd");
 
-                var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PickingRateLogs");
+                var root = SaveDirectory;
                 var dir = Path.Combine(root, site, y, ym);
                 Directory.CreateDirectory(dir);
 
@@ -326,7 +361,7 @@ namespace Pcnt
             (SuccessCommand as RelayCommand)?.RaiseCanExecuteChanged();
             (FailCommand as RelayCommand)?.RaiseCanExecuteChanged();
             (SaveCommand as RelayCommand)?.RaiseCanExecuteChanged();
-            (AddSiteCommand as RelayCommand)?.RaiseCanExecuteChanged();
+            (SetSiteCommand as RelayCommand)?.RaiseCanExecuteChanged();
             (SetOutletCommand as RelayCommand)?.RaiseCanExecuteChanged();
         }
 

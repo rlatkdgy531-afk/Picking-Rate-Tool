@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="Picking Rate" Height="480" Width="480"
-        Left="0" Top="0" Loaded="Window_Loaded" Closing="Window_Closing" Background="#1C1948" WindowStyle="None" Foreground="White">
+        Left="0" Top="0" Loaded="Window_Loaded" Closing="Window_Closing" Background="#15191f" WindowStyle="None" Foreground="White">
     <Window.Resources>
         <!--공통 텍스트 스타일-->
         <Style x:Key="HeadingText" TargetType="TextBlock">
@@ -62,6 +62,9 @@
 
     <Grid KeyboardNavigation.DirectionalNavigation="None" Focusable="True">
         <Grid.RowDefinitions>
+            <!--상단 바-->
+            <RowDefinition Height="Auto"/>
+            
             <RowDefinition Height="Auto"/>
             <!-- 상단: 성공률 -->
             <RowDefinition Height="*"/>
@@ -74,15 +77,21 @@
             <!--하단 save 버튼-->
         </Grid.RowDefinitions>
 
+        <!--상단바-->
+        <Grid Grid.Row="0">
+            <Border Background="#222830" Height="10"/>
+        </Grid>
+
+
         <!-- 상단: 성공률 -->
-        <TextBlock Grid.Row="0"
+        <TextBlock Grid.Row="1"
                    Text="{Binding SummaryText}"
                    FontSize="28" FontWeight="Bold"
                    HorizontalAlignment="Center"
                    Margin="0,20,0,16"/>
 
         <!-- 중간: 버튼 2개 -->
-        <Grid Grid.Row="1" Margin="20,0,20,0">
+        <Grid Grid.Row="2" Margin="20,0,20,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
@@ -98,7 +107,7 @@
                     Focusable="False" IsTabStop="False"/>
 
             <!-- 오른쪽: 성공 -->
-            <Button Grid.Column="1"
+            <Button Grid.Column="3"
                     Content="Success"
                     Command="{Binding SuccessCommand}"
                     Background="#2e7d32" Foreground="White"
@@ -108,7 +117,7 @@
         </Grid>
 
         <!-- 정보: 시간 / 분당 처리량 -->
-        <Grid Grid.Row="2" Margin="20,12,20,0">
+        <Grid Grid.Row="3" Margin="20,12,20,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
@@ -122,7 +131,7 @@
         </Grid>
 
         <!-- 하단: 제어 버튼 -->
-        <Grid Grid.Row="3" Margin="0,20,0,20">
+        <Grid Grid.Row="4" Margin="0,20,0,20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -132,6 +141,8 @@
             <!--사이트 리스트박스-->
             <Grid Grid.Row="0" Margin="0,0,0,20">
                 <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
@@ -147,13 +158,27 @@
                           SelectedItem="{Binding SelectedSite}"
                           IsEditable="False"  
                           />
-                <TextBox Grid.Column="3" Width="150" Height="20"
-                         Text="{Binding NewSite, UpdateSourceTrigger=PropertyChanged}"
+                <TextBox Grid.Column="2" Width="80" Height="20"
+                         Text="{Binding SelectedSite, UpdateSourceTrigger=PropertyChanged}"
                          Margin="0,0,6,0"/>
-                <Button Grid.Column="4" Content="Add"
+                <Button Grid.Column="3" Content="Set"
                         Width="30" FontSize="10"                  
-                        Command="{Binding AddSiteCommand}"/>
+                        Command="{Binding SetSiteCommand}"/>
 
+                <TextBlock Grid.Column="4" Text="Save Path"
+                           VerticalAlignment="Center" Margin="15,0,10,0" FontWeight="SemiBold"/>
+                <TextBox Grid.Column="5" Height="20" Width="50"
+                         Text="{Binding SaveDriectory}"
+                         Margin="0,0,10,0"
+                         IsReadOnly="True"
+                         Background="#2d2d30"
+                         Foreground="White"
+                         BorderBrush="#404040"/>
+                <Button Grid.Column="6" Content="Browse"
+                        Width="60" FontSize="10"
+                        Command="{Binding BrowseFolderCommand}"
+                        Background="#404040"
+                        Foreground="White"/>
             </Grid>
 
             <Grid Grid.Row="1" Margin="0,0,0,20">
@@ -172,8 +197,8 @@
                           ItemsSource="{Binding Outlet}"
                           SelectedItem="{Binding SelectedOutlet}"
                           IsEditable="False"/>
-                <TextBox Grid.Column="3" Width="150" Height="20"
-                         Text="{Binding NewOutlet, UpdateSourceTrigger=PropertyChanged}"
+                <TextBox Grid.Column="3" Width="80" Height="20"
+                         Text="{Binding SelectedOutlet, UpdateSourceTrigger=PropertyChanged}"
                          Margin="0,0,6,0"/>
                 <Button Grid.Column="4" Content="Set"
                         Width="30" FontSize="10"
@@ -195,7 +220,7 @@
             </StackPanel>
         </Grid>
         <!--Save 버튼-->
-        <Grid Grid.Row="4" Margin="10,0,10,10">
+        <Grid Grid.Row="5" Margin="10,0,10,10">
             <Button Content="Save" Command="{Binding SaveCommand}"
                       Margin="10" Padding="10,8" Background="Green" Foreground="AliceBlue"
                       FontWeight="SemiBold" Width="50"/>
