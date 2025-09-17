@@ -4,10 +4,17 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="Picking Rate" Height="480" Width="480"
-        Left="0" Top="0" Loaded="Window_Loaded" Closing="Window_Closing" Background="#15191f" WindowStyle="None" Foreground="White">
+        Title="Picking Rate" Height="520" Width="520"
+        Left="0" Top="0" 
+        Loaded="Window_Loaded" 
+        Closing="Window_Closing" 
+        Background="#15191f" 
+        WindowStyle="None" 
+        Foreground="White"
+        MouseDown="Window_MouseDown">
+
     <Window.Resources>
-        <!--공통 텍스트 스타일-->
+        <!-- 공통 텍스트 스타일 -->
         <Style x:Key="HeadingText" TargetType="TextBlock">
             <Setter Property="FontSize" Value="26"/>
             <Setter Property="FontWeight" Value="Bold"/>
@@ -15,216 +22,422 @@
             <Setter Property="Margin" Value="0,20,0,16"/>
             <Setter Property="Foreground" Value="#f3f4f6"/>
         </Style>
-        <!--버튼 스타일-->
+
+        <Style x:Key="InfoText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="#d1d5db"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="LabelText" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#f9fafb"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- 버튼 스타일 -->
         <Style x:Key="BaseButton" TargetType="Button">
             <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="18"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Margin" Value="10"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="4"/>
             <Setter Property="Padding" Value="12,8"/>
-            <Setter Property="Background" Value="#2d2d30"/>
+            <Setter Property="Background" Value="#374151"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Focusable" Value="False"/>
-            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}"
-                                CornerRadius="8"
+
                                 SnapsToDevicePixels="True">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                            VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#3e3e40"/>
+                                <Setter Property="Background" Value="#4b5563"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter Property="Background" Value="#007acc"/>
+                                <Setter Property="Background" Value="#1f2937"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#1f2937"/>
+                                <Setter Property="Foreground" Value="#6b7280"/>
+                                <Setter Property="Cursor" Value="No"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-
-
         </Style>
-        
+
+        <!-- 액션 버튼 스타일 -->
+        <Style x:Key="ActionButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+            <Setter Property="Width" Value="70"/>
+            <Setter Property="Height" Value="70"/>
+            <Setter Property="Margin" Value="15"/>
+            <Setter Property="Background" Value="#374151"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#4b5563"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#1f2937"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#1f2937"/>
+                    <Setter Property="Opacity" Value="0.5"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- 입력 컨트롤 스타일 -->
+        <Style x:Key="InputComboBox" TargetType="ComboBox">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="MinWidth" Value="80"/>
+            <Setter Property="Background" Value="#374151"/>
+            <Setter Property="BorderBrush" Value="#4b5563"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Style.Resources>
+                <Style TargetType="ComboBoxItem">
+                    <Setter Property="Foreground" Value="Black"/>
+                </Style>
+            </Style.Resources>
+        </Style>
+
+        <Style x:Key="InputTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="MinWidth" Value="100"/>
+            <Setter Property="Background" Value="#374151"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#4b5563"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- 컨트롤 버튼 스타일들 -->
+        <Style x:Key="StartButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Width" Value="80"/>
+            <Setter Property="Padding" Value="30"/>
+            <Setter Property="Background" Value="#2563eb"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#1d4ed8"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="StopButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+            <Setter Property="Width" Value="80"/>
+            <Setter Property="Background" Value="#dc2626"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#b91c1c"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ResetButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+            <Setter Property="Width" Value="80"/>
+            <Setter Property="Background" Value="#6b7280"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#4b5563"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SaveButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Width" Value="80"/>
+            <Setter Property="Background" Value="#059669"/>
+            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#047857"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
 
-    <!-- 방향키 → 커맨드 (실행 가능 여부는 VM CanExecute로 제어) -->
+    <!-- 키보드 바인딩 -->
     <Window.InputBindings>
         <KeyBinding Key="Left"  Command="{Binding FailCommand}" />
         <KeyBinding Key="Right" Command="{Binding SuccessCommand}" />
         <KeyBinding Key="R"     Command="{Binding ResetCommand}" />
         <KeyBinding Key="S"     Command="{Binding StartCommand}" />
         <KeyBinding Key="F"     Command="{Binding FinishCommand}" />
+        <KeyBinding Key="Escape" Command="{Binding ResetCommand}" />
     </Window.InputBindings>
 
-    <Grid KeyboardNavigation.DirectionalNavigation="None" Focusable="True">
-        <Grid.RowDefinitions>
-            <!--상단 바-->
-            <RowDefinition Height="Auto"/>
-            
-            <RowDefinition Height="Auto"/>
-            <!-- 상단: 성공률 -->
-            <RowDefinition Height="*"/>
-            <!-- 중간: Fail/Success -->
-            <RowDefinition Height="Auto"/>
-            <!-- 정보: 시간/처리량 -->
-            <RowDefinition Height="Auto"/>
-            <!-- 하단: Start/Finish/Reset -->
-            <RowDefinition Height="Auto"/>
-            <!--하단 save 버튼-->
-        </Grid.RowDefinitions>
-
-        <!--상단바-->
-        <Grid Grid.Row="0">
-            <Border Background="#222830" Height="10"/>
-        </Grid>
-
-
-        <!-- 상단: 성공률 -->
-        <TextBlock Grid.Row="1"
-                   Text="{Binding SummaryText}"
-                   FontSize="28" FontWeight="Bold"
-                   HorizontalAlignment="Center"
-                   Margin="0,20,0,16"/>
-
-        <!-- 중간: 버튼 2개 -->
-        <Grid Grid.Row="2" Margin="20,0,20,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <!-- 왼쪽: 실패 -->
-            <Button Grid.Column="0"
-                    Content="Fail"
-                    Command="{Binding FailCommand}"
-                    Background="#c62828" Foreground="White"
-                    FontSize="20" FontWeight="Bold"
-                    Margin="10" Height="110"
-                    Focusable="False" IsTabStop="False"/>
-
-            <!-- 오른쪽: 성공 -->
-            <Button Grid.Column="3"
-                    Content="Success"
-                    Command="{Binding SuccessCommand}"
-                    Background="#2e7d32" Foreground="White"
-                    FontSize="20" FontWeight="Bold"
-                    Margin="10" Height="110"
-                    Focusable="False" IsTabStop="False"/>
-        </Grid>
-
-        <!-- 정보: 시간 / 분당 처리량 -->
-        <Grid Grid.Row="3" Margin="20,12,20,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0"
-                       Text="{Binding ElapsedText}"
-                       FontSize="14" HorizontalAlignment="Left"/>
-            <TextBlock Grid.Column="1"
-                       Text="{Binding ThroughputText}"
-                       FontSize="14" HorizontalAlignment="Right"/>
-        </Grid>
-
-        <!-- 하단: 제어 버튼 -->
-        <Grid Grid.Row="4" Margin="0,20,0,20">
+    <Border BorderBrush="#374151" BorderThickness="1">
+        <Grid KeyboardNavigation.DirectionalNavigation="None" Focusable="True">
             <Grid.RowDefinitions>
+                <!-- 상단 바 -->
                 <RowDefinition Height="Auto"/>
+                <!-- 상단: 성공률 -->
                 <RowDefinition Height="Auto"/>
+                <!-- 중간: Fail/Success 버튼 -->
+                <RowDefinition Height="*"/>
+                <!-- 정보: 시간/처리량 -->
+                <RowDefinition Height="Auto"/>
+                <!-- 설정: Site/Outlet/경로 -->
+                <RowDefinition Height="Auto"/>
+                <!-- 하단: Start/Stop/Reset -->
+                <RowDefinition Height="Auto"/>
+                <!-- Save 버튼 -->
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
-            
-            <!--사이트 리스트박스-->
-            <Grid Grid.Row="0" Margin="0,0,0,20">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                
-                <TextBlock Grid.Column="0" Text="Site"
-                           VerticalAlignment="Center" Margin="28,0,26,0" FontWeight="SemiBold"/>
-                <ComboBox Grid.Column="1" Height="20"
-                          Width="20"
-                          ItemsSource="{Binding Sites}"
-                          SelectedItem="{Binding SelectedSite}"
-                          IsEditable="False"  
-                          />
-                <TextBox Grid.Column="2" Width="80" Height="20"
-                         Text="{Binding SelectedSite, UpdateSourceTrigger=PropertyChanged}"
-                         Margin="0,0,6,0"/>
-                <Button Grid.Column="3" Content="Set"
-                        Width="30" FontSize="10"                  
-                        Command="{Binding SetSiteCommand}"/>
 
-                <TextBlock Grid.Column="4" Text="Save Path"
-                           VerticalAlignment="Center" Margin="15,0,10,0" FontWeight="SemiBold"/>
-                <TextBox Grid.Column="5" Height="20" Width="50"
-                         Text="{Binding SaveDriectory}"
-                         Margin="0,0,10,0"
-                         IsReadOnly="True"
-                         Background="#2d2d30"
-                         Foreground="White"
-                         BorderBrush="#404040"/>
-                <Button Grid.Column="6" Content="Browse"
-                        Width="60" FontSize="10"
-                        Command="{Binding BrowseFolderCommand}"
-                        Background="#404040"
-                        Foreground="White"/>
+            <!-- 상단바 -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="40"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 상단바 배경 -->
+                <Border Grid.ColumnSpan="3" Background="#222830" Height="40"/>
+
+                <!-- 제목 -->
+                <TextBlock Grid.Column="0" 
+                          Text="Picking Rate Monitor" 
+                          VerticalAlignment="Center" 
+                          Margin="16,0,0,0" 
+                          FontWeight="SemiBold" 
+                          FontSize="14" 
+                          Foreground="#f9fafb"/>
+
+                <!-- 로고 -->
+                <Grid Grid.Column="1" Background="Transparent" Margin="0,0,8,0">
+                    <Image Source="Assets/Signiture_logo_aetech_3.png" 
+                           Margin="8" 
+                           Width="80" Height="15"
+                           VerticalAlignment="Center"/>
+                </Grid>
+
+                <!-- 종료 버튼 -->
+                <Button x:Name="CloseBtn"
+                        Grid.Column="2"
+                        Width="32"
+                        Height="32"
+                        Margin="4"
+                        BorderThickness="0"
+                        Background="Transparent"
+                        Click="CloseBtn_Click"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}"
+                                    CornerRadius="4">
+                                <Image Source="Assets/exit_icon.png"
+                                       Width="16"
+                                       Height="16"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#ef4444"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter Property="Background" Value="#dc2626"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
             </Grid>
 
-            <Grid Grid.Row="1" Margin="0,0,0,20">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                
-                <TextBlock Grid.Column="0" Text="Outlet"
-                           VerticalAlignment="Bottom" Margin="20,0,20,0" FontWeight="SemiBold"/>
-                <ComboBox Grid.Column="1" Height="20"
-                          Width="20"
-                          ItemsSource="{Binding Outlet}"
-                          SelectedItem="{Binding SelectedOutlet}"
-                          IsEditable="False"/>
-                <TextBox Grid.Column="3" Width="80" Height="20"
-                         Text="{Binding SelectedOutlet, UpdateSourceTrigger=PropertyChanged}"
-                         Margin="0,0,6,0"/>
-                <Button Grid.Column="4" Content="Set"
-                        Width="30" FontSize="10"
-                        Command="{Binding SetOutletCommand}"/>
-            </Grid>
-               
+            <!-- 성공률 표시 -->
+            <TextBlock Grid.Row="1"
+                       Text="{Binding SummaryText}"
+                       Style="{StaticResource HeadingText}"
+                       Margin="0,24,0,20"/>
 
-            <StackPanel Grid.Row="2" Orientation="Horizontal"
-                        HorizontalAlignment="Center" Margin="0,16,0,20" >
-                <Button Content="Start"  Command="{Binding StartCommand}"
-                        Margin="6" Padding="10,8" Background="#2563eb" Foreground="White"
-                        FontWeight="SemiBold" />
-                <Button Content="Stop" Command="{Binding FinishCommand}"
-                        Margin="6" Padding="10,8" Background="#6b7280" Foreground="White"
-                        FontWeight="SemiBold" />
-                <Button Content="Reset"  Command="{Binding ResetCommand}"
-                        Margin="6" Padding="10,8" Background="#e5e7eb" Foreground="#111827"
-                        FontWeight="SemiBold" />
+            <!-- 메인 액션 버튼들 -->
+            <Grid Grid.Row="2" Margin="0,10,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- 실패 버튼 -->
+                <Button Grid.Column="0"
+                        Background="#15191f"
+                        Style="{StaticResource ActionButton}"
+                        Command="{Binding FailCommand}"
+                        ToolTip="실패 (←)">
+                    <StackPanel>
+                        <Image Source="Assets/Bfail.png"
+                               Width="32" Height="32"
+                               Stretch="Uniform"/>
+
+                    </StackPanel>
+                </Button>
+
+                <!-- 성공 버튼 -->
+                <Button Grid.Column="1"
+                        Background="#15191f"
+                        Style="{StaticResource ActionButton}"
+                        Command="{Binding SuccessCommand}"
+                        ToolTip="성공 (→)">
+                    <StackPanel>
+                        <Image Source="Assets/Bsuccess.png"
+                               Width="32" Height="32"
+                               Stretch="Uniform"/>
+
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!-- 시간 정보 -->
+            <Grid Grid.Row="3" Margin="20,0,20,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="{Binding ElapsedText}"
+                           Style="{StaticResource InfoText}"
+                           HorizontalAlignment="Left"/>
+                <TextBlock Grid.Column="1"
+                           Text="{Binding ThroughputText}"
+                           Style="{StaticResource InfoText}"
+                           HorizontalAlignment="Right"/>
+            </Grid>
+
+            <!-- 설정 섹션 -->
+            <GroupBox Grid.Row="4" Header="설정" Margin="16,0,16,16" 
+                      Foreground="White" BorderBrush="#4b5563">
+                <StackPanel Margin="8">
+                    <!-- Site 설정 -->
+                    <Grid Margin="0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="60"/>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="60"/>
+                            <ColumnDefinition Width="100"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" 
+              Text="Site:" 
+              Style="{StaticResource LabelText}"
+              Width="50"/>
+                        <ComboBox Grid.Column="1" 
+             Style="{StaticResource InputComboBox}"
+             ItemsSource="{Binding Sites}"
+             SelectedItem="{Binding SelectedSite, Mode=TwoWay}"/>
+                        <!-- ✅ 입력칸 대신 선택결과 표시 -->
+                        <TextBox Grid.Column="2" 
+            Style="{StaticResource InputTextBox}"
+            Text="{Binding DisplaySite, Mode=TwoWay}"
+            IsReadOnly="True"
+            Margin="4,0,0,0"/>
+                        <Button Grid.Column="3" Content="Set"
+            Style="{StaticResource BaseButton}"
+            Command="{Binding SetSiteCommand}"
+            FontSize="12"
+            Margin="4,0,0,0"/>
+                    </Grid>
+
+                    <!-- Outlet 설정 -->
+                    <Grid Margin="0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="60"/>
+                            <ColumnDefinition Width="100"/>
+                            <ColumnDefinition Width="60"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" 
+              Text="Outlet:" 
+              Style="{StaticResource LabelText}"
+              Width="50"/>
+                        <ComboBox Grid.Column="1" 
+             Style="{StaticResource InputComboBox}"
+             ItemsSource="{Binding Outlet}"
+             SelectedItem="{Binding SelectedOutlet, Mode=TwoWay}"/>
+                        <!-- ✅ 입력칸 대신 선택결과 표시 -->
+                        <TextBox Grid.Column="2" 
+            Style="{StaticResource InputTextBox}"
+            Text="{Binding DisplayOutlet, Mode=TwoWay}"
+            IsReadOnly="True"
+            Margin="4,0,0,0"/>
+                        <Button Grid.Column="3" Content="Set"
+        Style="{StaticResource BaseButton}"
+        Command="{Binding SetOutletCommand}"
+        FontSize="12"
+        Margin="4,0,0,0"
+        Width="56"/>
+
+                    </Grid>
+
+
+
+                    <!-- 저장 경로 -->
+                    <Grid Margin="0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="60"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" 
+                                  Margin="0,0,10,0"
+                                  Text="Save Path :" 
+                                  Style="{StaticResource LabelText}"
+                                  Width="60"/>
+                        <TextBox Grid.Column="1" 
+                                Style="{StaticResource InputTextBox}"
+                                Text="{Binding SaveDirectory}"
+                                IsReadOnly="True"
+                                Margin="4,0,0,0"/>
+                        <Button Grid.Column="2" Content="찾아보기"
+                                Style="{StaticResource BaseButton}"
+                                Command="{Binding BrowseFolderCommand}"
+                                FontSize="12"
+                                Margin="4,0,0,0"/>
+                    </Grid>
+                </StackPanel>
+            </GroupBox>
+
+            <!-- 제어 버튼들 -->
+            <StackPanel Grid.Row="5" 
+                       Orientation="Horizontal"
+                       HorizontalAlignment="Center" 
+                       Margin="0,8,0,16">
+                <Button Content="Start (S)"  
+                       Style="{StaticResource StartButton}"
+                       Command="{Binding StartCommand}"/>
+                <Button Content="Stop (F)" 
+                       Style="{StaticResource StopButton}"
+                       Command="{Binding FinishCommand}"/>
+                <Button Content="Reset (R)"  
+                       Style="{StaticResource ResetButton}"
+                       Command="{Binding ResetCommand}"/>
             </StackPanel>
-        </Grid>
-        <!--Save 버튼-->
-        <Grid Grid.Row="5" Margin="10,0,10,10">
-            <Button Content="Save" Command="{Binding SaveCommand}"
-                      Margin="10" Padding="10,8" Background="Green" Foreground="AliceBlue"
-                      FontWeight="SemiBold" Width="50"/>
-        </Grid>
 
-    </Grid>
+            <!-- Save 버튼 -->
+            <Button Grid.Row="6" 
+                   Content="Save" 
+                   Style="{StaticResource SaveButton}"
+                   Command="{Binding SaveCommand}"
+                   HorizontalAlignment="Center"
+                   Margin="0,0,0,16"/>
+        </Grid>
+    </Border>
 </Window>

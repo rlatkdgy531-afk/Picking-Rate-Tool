@@ -58,7 +58,7 @@
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="System.Net.Http" />
-	<Reference Include="System.Windows.Forms"/>
+    <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xaml">
       <RequiredTargetFramework>4.0</RequiredTargetFramework>
     </Reference>
@@ -132,7 +132,9 @@
       <Install>false</Install>
     </BootstrapperPackage>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Resource Include="Assets\success_icon.png" />
+  </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets\Class_Symbol_1.png" />
     <Resource Include="Assets\Class_Symbol_2.png" />
@@ -162,6 +164,13 @@
     <Resource Include="Assets\tgBtn_default.png" />
     <Resource Include="Assets\tgBtn_MouseOver.png" />
     <Resource Include="Assets\에이트테크_로고.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\fail_icon.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\Bfail.png" />
+    <Resource Include="Assets\BSuccess.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
